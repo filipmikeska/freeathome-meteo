@@ -10,8 +10,8 @@ Produkce: **https://meteopacetluky.cz**
 Záložka **Počasí**
 - Aktuální hodnoty: teplota, rychlost větru, jas (lux), srážky. Obnovují se každých 60 s.
 - Referenční venkovní teplota z čidla kotle Viessmann (volitelná, z jiné databáze).
-- Referenční teplota ze stanice ČHMÚ Holešov (otevřená data ČHMÚ, asi 10 km od Pacetluk).
-  ČHMÚ data doplňuje jednou za hodinu, proto je u hodnoty čas měření.
+- Referenční teplota ze stanice ČHMÚ Holešov (asi 10 km od Pacetluk). Hodnota je 10–20 minut
+  stará, proto je u ní čas měření.
 - Dnešní minima a maxima podle pražského dne (klik na dlaždici).
 - Stav oblohy na dlaždici **Jas** (Jasno / Polojasno / Oblačno / Zataženo) porovnává naměřený jas
   s jasem jasné oblohy při aktuální výšce Slunce. Model jasné oblohy vychází z vlastních měření

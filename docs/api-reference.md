@@ -126,19 +126,27 @@ Při chybě nebo chybějící konfiguraci vrací `{ "temperature": null, "timest
 
 ## GET /api/chmi-holesov
 
-Poslední teplota vzduchu (2 m) ze stanice ČHMÚ Holešov (WIGOS ID `0-20000-0-11774`).
-Čte otevřená data ČHMÚ: denní soubor
-`https://opendata.chmi.cz/meteorology/climate/now/data/10m-0-20000-0-11774-YYYYMMDD.json`
-(den podle UTC, měření po 10 minutách, veličina `T`). ČHMÚ soubor doplňuje jednou za hodinu,
-hodnota je tedy 10–70 minut stará. `timestamp` je čas měření v UTC.
+Poslední teplota vzduchu (2 m) ze stanice ČHMÚ Holešov, měřená po 10 minutách.
+`timestamp` je čas měření v UTC, `source` říká, odkud hodnota je.
 
 ```json
-{ "temperature": -12.9, "timestamp": "2026-12-02T04:50:00Z" }
+{ "temperature": -8.6, "timestamp": "2026-12-02T09:30:00Z", "source": "web" }
 ```
 
-Když dnešní soubor ještě neexistuje (krátce po půlnoci UTC), použije se včerejší.
-Při chybě nebo měření starším než 3 hodiny vrací `{ "temperature": null, "timestamp": null }`
-se stavem 200. Cache: `s-maxage=600` (při chybě 60 s).
+Zdroje, v tomto pořadí:
+
+1. `web` — data, ze kterých kreslí graf stanice web chmi.cz:
+   `https://data-provider.chmi.cz/api/graphs/graf.meteo-stanice.teplota-10m/B1HOLE01`
+   (veličina `T`). Zpoždění asi 10–20 minut. Rozhraní není dokumentované a může se změnit.
+2. `opendata` — záloha, když první zdroj selže nebo nemá čerstvou hodnotu. Denní soubor
+   `https://opendata.chmi.cz/meteorology/climate/now/data/10m-0-20000-0-11774-YYYYMMDD.json`
+   (WIGOS ID `0-20000-0-11774`, den podle UTC). ČHMÚ ho doplňuje jen jednou za hodinu,
+   hodnota je tedy 10–70 minut stará. Když dnešní soubor ještě neexistuje (krátce po půlnoci
+   UTC), použije se včerejší.
+
+Při chybě nebo měření starším než 3 hodiny vrací
+`{ "temperature": null, "timestamp": null, "source": null }` se stavem 200.
+Cache: `s-maxage=300` (při chybě 60 s).
 
 ## GET /api/forecast a GET /api/forecast-yr
 
