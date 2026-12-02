@@ -25,7 +25,7 @@ import {
   getSkyCondition,
   formatTooltipTime,
 } from '@/lib/utils';
-import { useTodayStats, useReferenceTemp } from '@/hooks/useWeatherData';
+import { useTodayStats, useReferenceTemp, useChmiTemp } from '@/hooks/useWeatherData';
 import dynamic from 'next/dynamic';
 
 // Okno s průběhem jasu (Recharts + astronomy-engine, ~130 kB) se načte až po kliknutí
@@ -67,7 +67,7 @@ function StatRow({ label, icon: Icon, value, time, color }) {
   );
 }
 
-function DetailPopup({ type, stats, onClose }) {
+function DetailPopup({ type, stats, chmi, onClose }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -103,6 +103,16 @@ function DetailPopup({ type, stats, onClose }) {
           time={min ? formatTime(min.timestamp) : '--'}
           color="text-blue-500"
         />
+        {/* Na úzké dlaždici se čas měření ČHMÚ nevejde, tady je vždy */}
+        {chmi?.temperature != null && (
+          <StatRow
+            label="ČHMÚ Hol."
+            icon={Thermometer}
+            value={formatTemperature(chmi.temperature)}
+            time={formatTime(chmi.timestamp)}
+            color="text-gray-400"
+          />
+        )}
       </>
     );
   } else if (type === 'wind') {
@@ -162,7 +172,7 @@ function DetailPopup({ type, stats, onClose }) {
   );
 }
 
-function WeatherCard({ icon: Icon, label, value, detail, subDetail, className, iconColor, type, stats }) {
+function WeatherCard({ icon: Icon, label, value, detail, subDetail, className, iconColor, type, stats, chmi }) {
   const [open, setOpen] = useState(false);
   const closeDetail = useCallback(() => setOpen(false), []);
 
@@ -187,7 +197,7 @@ function WeatherCard({ icon: Icon, label, value, detail, subDetail, className, i
       {/* Jas má místo malého popupu okno s průběhem dne */}
       {open && type === 'brightness' && <BrightnessDayModal onClose={closeDetail} />}
       {open && type !== 'brightness' && (
-        <DetailPopup type={type} stats={stats} onClose={closeDetail} />
+        <DetailPopup type={type} stats={stats} chmi={chmi} onClose={closeDetail} />
       )}
     </div>
   );
@@ -196,6 +206,7 @@ function WeatherCard({ icon: Icon, label, value, detail, subDetail, className, i
 export default function CurrentWeather({ data, isLoading }) {
   const { stats } = useTodayStats();
   const { referenceTemp } = useReferenceTemp();
+  const { chmiTemp } = useChmiTemp();
 
   if (isLoading) {
     return (
@@ -240,14 +251,29 @@ export default function CurrentWeather({ data, isLoading }) {
           return 'Vedro';
         })()}
         subDetail={
-          referenceTemp?.temperature != null
-            ? `ref. teplota ${formatTemperature(referenceTemp.temperature)}`
-            : null
+          referenceTemp?.temperature != null || chmiTemp?.temperature != null ? (
+            <>
+              {referenceTemp?.temperature != null && (
+                <div>ref. teplota {formatTemperature(referenceTemp.temperature)}</div>
+              )}
+              {/* Stanice ČHMÚ Holešov; čas = kdy bylo měřeno (data chodí po hodině) */}
+              {chmiTemp?.temperature != null && (
+                <div
+                  className="whitespace-nowrap"
+                  title={`Stanice ČHMÚ Holešov, měřeno v ${formatTime(chmiTemp.timestamp)}`}
+                >
+                  ČHMÚ Hol. {formatTemperature(chmiTemp.temperature)}
+                  <span className="hidden sm:inline"> · {formatTime(chmiTemp.timestamp)}</span>
+                </div>
+              )}
+            </>
+          ) : null
         }
         className={getTemperatureBg(data.temperature)}
         iconColor={getTemperatureColor(data.temperature)}
         type="temperature"
         stats={stats}
+        chmi={chmiTemp}
       />
 
       <WeatherCard

@@ -27,7 +27,7 @@
                     │      ── referenční teplota z kotle Viessmann
           ┌─────────▼──────────────────────┐
           │ Next.js 14 na Vercelu          │◄── Open-Meteo, Yr.no (met.no)
-          │ API routes (/api/*)            │◄── ČHMÚ radar (opendata.chmi.cz)
+          │ API routes (/api/*)            │◄── ČHMÚ (opendata.chmi.cz): radar, stanice Holešov
           │ Frontend: React, SWR, Recharts │
           └────────────────────────────────┘
 ```
@@ -74,6 +74,7 @@ loguje do `rpi/logs/collect.log`. Protože `collect.mjs` je dnes sám daemon, st
 | ČHMÚ radar | `/api/radar`, `/api/radar/image` | Seznam snímků 60 s, obrázky 300 s (Next.js fetch cache) |
 | Výpočet Měsíce | `/api/moon` | Bez externí služby (`src/lib/moon.js`, `astronomy-engine`) |
 | Kotel Viessmann | `/api/reference-temp` | Čte jinou Turso DB (`P100_*`). Při chybě vrací `null`. |
+| ČHMÚ stanice Holešov | `/api/chmi-holesov` | Otevřená data ČHMÚ (10min měření, doplňovaná po hodině). CDN 10 min. Při chybě vrací `null`. |
 
 Při prvním úspěšném stažení předpovědi v daném dni se uloží snapshot do `forecast_snapshots`.
 Z nich `/api/forecast-accuracy` počítá přesnost předpovědí proti `daily_aggregates`.

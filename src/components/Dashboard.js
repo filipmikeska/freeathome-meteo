@@ -276,6 +276,7 @@ export default function Dashboard() {
       <footer className="text-center text-sm text-gray-400 dark:text-gray-500 pb-4">
         Data z meteostanice ABB free@home WS-1 &middot;
         Předpověď: Open-Meteo.com, Yr.no &middot;
+        Stanice Holešov a radar: ČHMÚ &middot;
         Aktualizace každých{' '}
         {Math.round((parseInt(process.env.NEXT_PUBLIC_POLL_INTERVAL || '60000') / 1000))} s
         <br />

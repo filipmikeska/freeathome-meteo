@@ -11,6 +11,7 @@ Kromě `/api/collect` jsou všechny `GET` a bez autentizace. Časy z DB jsou v U
 | [`GET /api/brightness-days`](#get-apibrightness-days) | Kalendář jasu: dny s daty a hodiny jasna |
 | [`GET /api/stats`](#get-apistats) | Dnešní min/max a minuty srážek |
 | [`GET /api/reference-temp`](#get-apireference-temp) | Referenční teplota z kotle Viessmann |
+| [`GET /api/chmi-holesov`](#get-apichmi-holesov) | Referenční teplota ze stanice ČHMÚ Holešov |
 | [`GET /api/forecast`](#get-apiforecast-a-get-apiforecast-yr) | Předpověď Open-Meteo |
 | [`GET /api/forecast-yr`](#get-apiforecast-a-get-apiforecast-yr) | Předpověď Yr.no |
 | [`GET /api/forecast-accuracy`](#get-apiforecast-accuracy) | Přesnost předpovědí za 30 dní |
@@ -122,6 +123,22 @@ Turso DB projektu p100 (`P100_DATABASE_URL`, `P100_AUTH_TOKEN`).
 ```
 
 Při chybě nebo chybějící konfiguraci vrací `{ "temperature": null, "timestamp": null }` se stavem 200.
+
+## GET /api/chmi-holesov
+
+Poslední teplota vzduchu (2 m) ze stanice ČHMÚ Holešov (WIGOS ID `0-20000-0-11774`).
+Čte otevřená data ČHMÚ: denní soubor
+`https://opendata.chmi.cz/meteorology/climate/now/data/10m-0-20000-0-11774-YYYYMMDD.json`
+(den podle UTC, měření po 10 minutách, veličina `T`). ČHMÚ soubor doplňuje jednou za hodinu,
+hodnota je tedy 10–70 minut stará. `timestamp` je čas měření v UTC.
+
+```json
+{ "temperature": -12.9, "timestamp": "2026-12-02T04:50:00Z" }
+```
+
+Když dnešní soubor ještě neexistuje (krátce po půlnoci UTC), použije se včerejší.
+Při chybě nebo měření starším než 3 hodiny vrací `{ "temperature": null, "timestamp": null }`
+se stavem 200. Cache: `s-maxage=600` (při chybě 60 s).
 
 ## GET /api/forecast a GET /api/forecast-yr
 

@@ -93,6 +93,22 @@ export function useReferenceTemp() {
   };
 }
 
+// Hook pro referenční teplotu ze stanice ČHMÚ Holešov.
+// ČHMÚ data doplňuje jednou za hodinu, takže stačí obnova po 10 minutách.
+export function useChmiTemp() {
+  const { data, error, isLoading } = useSWR('/api/chmi-holesov', fetcher, {
+    refreshInterval: 600000,
+    revalidateOnFocus: false,
+    dedupingInterval: 300000,
+  });
+
+  return {
+    chmiTemp: data,
+    isLoading,
+    isError: !!error,
+  };
+}
+
 // Hook pro historická data
 export function useWeatherHistory(range = '24h', from = null, to = null) {
   let url = `/api/history?range=${range}`;
